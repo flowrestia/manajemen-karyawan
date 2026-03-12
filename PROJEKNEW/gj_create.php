@@ -1,0 +1,130 @@
+<?php
+include 'koneksi.php';
+
+$karyawan = mysqli_query($conn, "SELECT k.*, j.nama_jabatan, j.tunjangan 
+    FROM karyawan k 
+    LEFT JOIN jabatan j ON k.id_jabatan = j.id_jabatan");
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $id_karyawan = $_POST['id_karyawan'];
+    $bulan = $_POST['bulan'];
+    $potongan = $_POST['potongan'];
+    $tanggal_transfer = $_POST['tanggal_transfer'];
+
+    $result = mysqli_query($conn, "
+        SELECT k.gaji_pokok, j.tunjangan 
+        FROM karyawan k 
+        LEFT JOIN jabatan j ON k.id_jabatan = j.id_jabatan 
+        WHERE k.id_karyawan = $id_karyawan
+    ");
+    $row = mysqli_fetch_assoc($result);
+    $gaji_pokok = $row['gaji_pokok'];
+    $tunjangan = $row['tunjangan'];
+    $total = $gaji_pokok + $tunjangan - $potongan;
+
+    mysqli_query($conn, "INSERT INTO gaji 
+        (id_karyawan, bulan, gaji_pokok, tunjangan, potongan, total_gaji, tanggal_transfer)
+        VALUES ('$id_karyawan', '$bulan', '$gaji_pokok', '$tunjangan', '$potongan', '$total', '$tanggal_transfer')");
+
+    header("Location: gaji.php");
+    exit;
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tambah Gaji</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+</head>
+<body style="background:#e0e0e0;font-family:'Segoe UI', sans-serif;">
+<nav class="navbar navbar-expand-lg sb-topnav navbar-light fixed-top px-4">
+    <span class="navbar-brand fw-bold">Joblify.</span>
+    <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link nav-btn" href="dashboard.php">Home</a></li>
+            <li class="nav-item"><a class="nav-link nav-btn" href="tables.php">Data Karyawan</a></li>
+            <li class="nav-item"><a class="nav-link nav-btn" href="jabatan.php">Data Jabatan</a></li>
+            <li class="nav-item"><a class="nav-link nav-btn" href="gaji.php">Data Gaji</a></li>
+            <li class="nav-item"><a class="nav-link nav-btn" href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+</nav>
+
+<main class="container mt-5 pt-5">
+    <div class="neu-card">
+        <h2 class="mb-4">Tambah Data Gaji</h2>
+        <form method="post">
+            <div class="mb-3">
+                <label>Nama Karyawan</label>
+                <select name="id_karyawan" class="form-control" required>
+                    <option value="">-- Pilih --</option>
+                    <?php while ($row = mysqli_fetch_assoc($karyawan)) : ?>
+                        <option value="<?= $row['id_karyawan']; ?>">
+                            <?= $row['nama']; ?> (<?= $row['nama_jabatan']; ?>)
+                        </option>
+                    <?php endwhile; ?>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Bulan</label>
+                <input type="month" name="bulan" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Potongan</label>
+                <input type="number" name="potongan" class="form-control" value="0" required>
+            </div>
+            <div class="mb-3">
+                <label>Tanggal Transfer</label>
+                <input type="date" name="tanggal_transfer" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Simpan</button>
+            <a href="gaji.php" class="btn btn-secondary">Kembali</a>
+        </form>
+    </div>
+</main>
+
+<footer class="text-center py-3 mt-5" style="color: #777; font-size: 14px;">
+    &copy; <?= date('Y') ?> Joblify. All rights reserved.
+</footer>
+
+<style>
+    .sb-topnav {
+        background: #e0e0e0 !important;
+        box-shadow: 5px 5px 10px #bebebe, -5px -5px 10px #ffffff;
+        border-bottom: none !important;
+        z-index: 1030;
+    }
+    .sb-topnav .nav-link {
+        color: #333 !important;
+        font-weight: 500;
+        margin-left: 15px;
+        border-radius: 10px;
+        transition: all 0.2s ease-in-out;
+    }
+    .sb-topnav .nav-link:hover,
+    .sb-topnav .nav-link:focus {
+        background: #d8d8d8;
+        box-shadow: inset 2px 2px 5px #bebebe, inset -2px -2px 5px #ffffff;
+    }
+    .neu-card {
+        background: #e0e0e0;
+        border-radius: 15px;
+        box-shadow: 10px 10px 20px #bebebe, -10px -10px 20px #ffffff;
+        padding: 25px;
+        margin-bottom: 30px;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .btn {
+        box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+        border: none;
+    }
+    .btn:hover {
+        box-shadow: inset 2px 2px 5px #bebebe, inset -2px -2px 5px #ffffff;
+    }
+</style>
+</body>
+</html>
